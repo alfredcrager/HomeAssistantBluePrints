@@ -130,7 +130,7 @@ actions:
         value_template: >-
           {{ (states(last_webhook_id_entity) | default('')) !=
           '' }} 
-      - alias: If elapsed time or no previous webhook id
+      - alias: If elapsed time or no previous webhook id or quiet time
         condition: or
         conditions:
           - alias: 30 minutes have not passed since last webhook
@@ -142,9 +142,14 @@ actions:
           - alias: Event trigger is Status Change
             condition: template
             value_template: "{{ event_type == 'Status_Change' }}"
-          - alias: Quiet time means only updates
+          - alias: Quiet time schedule means only updates
             condition: state
             entity_id: schedule.discord_quiet_time
+            state:
+              - "on"
+          - alias: Quiet time toggle forces only updates
+            condition: state
+            entity_id: input_boolean.discord_quiet_time_toggle
             state:
               - "on"
     then:
@@ -167,10 +172,19 @@ actions:
     else:
       - alias: Don't send messages during quiet time
         if:
-          - condition: state
-            entity_id: schedule.discord_quiet_time
-            state:
-              - "off"
+          - alias: Is quiet time?
+            condition: or
+            conditions:
+              - alias: Quiet Schedule
+                condition: state
+                entity_id: schedule.discord_quiet_time
+                state:
+                  - "off"
+              - alias: Quiet Toggle
+                condition: state
+                entity_id: input_boolean.discord_quiet_time_toggle
+                state:
+                  - "off"
         then:
           - alias: Delete if there's a previous webhook
             if:
