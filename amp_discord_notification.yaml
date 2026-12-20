@@ -28,8 +28,7 @@ variables:
   last_webhook_id_entity: "input_text.discord_gameserver_lastwebhookid"
   last_webhook_timestamp_entity: "input_datetime.discord_gameserver_lastwebhooktimestamp"
   event_type: "{{ trigger.json.event | default('', true) }}"
-  player_joined_name: "{{ trigger.json.player_joined_name | default('', true) }}"
-  player_left_name: "{{ trigger.json.player_left_name | default('', true) }}"
+  player_name: "{{ trigger.json.player_name | default('', true) }}"
   application_name: "{{ trigger.json.application_name | default('', true) }}"
 
 conditions: []
@@ -43,7 +42,7 @@ actions:
         sequence:
           - alias: Set message text
             variables:
-              message_text: "Last event: {{ player_joined_name }} joined the {{ application_name }} server!"
+              message_text: "Last event: {{ player_name }} joined the {{ application_name }} server!"
       - conditions:
           - alias: Event trigger is Player Left
             condition: template
@@ -51,7 +50,7 @@ actions:
         sequence:
           - alias: Set message text
             variables:
-              message_text: "Last event: {{ player_left_name }} left the {{ application_name }} server"
+              message_text: "Last event: {{ player_name }} left the {{ application_name }} server"
   - alias: Check if creating new or updating existing discord message
     if:
       - alias: There is a webhook ID
